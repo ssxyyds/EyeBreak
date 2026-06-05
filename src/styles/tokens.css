@@ -1,0 +1,82 @@
+:root,
+:root[data-theme="system"],
+:root[data-theme="dark"] {
+  --eb-bg: #0c1214;
+  --eb-bg-gradient: radial-gradient(
+    circle at 50% 0%,
+    #17282a 0%,
+    #0e1719 48%,
+    #080d0f 100%
+  );
+  --eb-surface: #111d1f;
+  --eb-surface-raised: #19282a;
+  --eb-text: #f2f8f7;
+  --eb-muted: #94a9a8;
+  --eb-accent: #6ee7d2;
+  --eb-on-accent: #062422;
+  --eb-warning: #e8b96a;
+  --eb-danger: #ef7373;
+  --eb-border: rgba(222, 246, 244, 0.12);
+  --eb-ring-track: rgba(222, 246, 244, 0.12);
+  --eb-accent-glow: rgba(110, 231, 210, 0.65);
+  --eb-ring-glow: rgba(110, 231, 210, 0.14);
+}
+
+:root[data-theme="light"] {
+  --eb-bg: #f5fbfa;
+  --eb-bg-gradient: radial-gradient(
+    circle at 50% 0%,
+    #dff6f2 0%,
+    #f6fbfa 46%,
+    #edf5f4 100%
+  );
+  --eb-surface: #ffffff;
+  --eb-surface-raised: #edf7f6;
+  --eb-text: #102527;
+  --eb-muted: #5e7474;
+  --eb-accent: #21b8a6;
+  --eb-on-accent: #f7fffd;
+  --eb-warning: #b77816;
+  --eb-danger: #cf4f58;
+  --eb-border: rgba(25, 78, 79, 0.14);
+  --eb-ring-track: rgba(25, 78, 79, 0.12);
+  --eb-accent-glow: rgba(33, 184, 166, 0.36);
+  --eb-ring-glow: rgba(33, 184, 166, 0.18);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    --eb-bg: #f5fbfa;
+    --eb-bg-gradient: radial-gradient(
+      circle at 50% 0%,
+      #dff6f2 0%,
+      #f6fbfa 46%,
+      #edf5f4 100%
+    );
+    --eb-surface: #ffffff;
+    --eb-surface-raised: #edf7f6;
+    --eb-text: #102527;
+    --eb-muted: #5e7474;
+    --eb-accent: #21b8a6;
+    --eb-on-accent: #f7fffd;
+    --eb-warning: #b77816;
+    --eb-danger: #cf4f58;
+    --eb-border: rgba(25, 78, 79, 0.14);
+    --eb-ring-track: rgba(25, 78, 79, 0.12);
+    --eb-accent-glow: rgba(33, 184, 166, 0.36);
+    --eb-ring-glow: rgba(33, 184, 166, 0.18);
+  }
+}
+
+@theme inline {
+  --color-eb-bg: var(--eb-bg);
+  --color-eb-surface: var(--eb-surface);
+  --color-eb-surface-raised: var(--eb-surface-raised);
+  --color-eb-text: var(--eb-text);
+  --color-eb-muted: var(--eb-muted);
+  --color-eb-accent: var(--eb-accent);
+  --color-eb-on-accent: var(--eb-on-accent);
+  --color-eb-warning: var(--eb-warning);
+  --color-eb-danger: var(--eb-danger);
+  --color-eb-border: var(--eb-border);
+}

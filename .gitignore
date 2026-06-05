@@ -8,6 +8,8 @@ dist/
 build/
 *.egg-info/
 *.egg
+node_modules/
+output/
 
 # Virtual environments
 venv/
@@ -34,4 +36,5 @@ Thumbs.db
 # Testing
 .coverage
 htmlcov/
-.pytest_cache/ 
+.pytest_cache/
+coverage/

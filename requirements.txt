@@ -1,5 +1,0 @@
-PyQt5==5.15.9
-playsound==1.2.2
-pillow==11.2.1 
-PyInstaller==6.13.0
-setuptools==69.3.1 
