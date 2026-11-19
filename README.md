@@ -1,98 +1,50 @@
 # EyeBreak
 
-EyeBreak 是一个轻量桌面护眼提醒工具，当前版本已从旧的 Python/PyQt 实现迁移到 Tauri 2 + React + TypeScript + Tailwind CSS + Rust。
+EyeBreak 是一个轻量的 Windows 护眼提醒工具。默认每 20 分钟发出一条静音系统通知，建议看向远处 20 秒。提醒无需确认，忽略后仍按正常间隔运行。
 
-## 当前能力
+## 使用
 
-- 托盘常驻，左键显示主窗口，菜单支持显示、暂停/继续、测试休息和退出。
-- 主窗口以倒计时为核心，提醒到点后不再创建第二个弹窗，而是在主窗口内切换到休息视图。
-- 提醒调度由 Rust 后端负责，使用绝对时间戳，降低窗口隐藏、系统睡眠/唤醒后的计时漂移风险。
-- 支持暂停、继续、跳过、完成休息、测试休息、系统通知、开机启动。
-- 支持浅色、深色、跟随系统主题，默认跟随系统；配色以低刺激蓝绿色健康系为主。
-- 配置持久化到 `~/.eyebreak.json`，并兼容迁移旧 Python 版本的配置字段。
+- 双击 `EyeBreak.exe` 打开设置；关闭窗口后继续在托盘运行，托盘菜单里的「退出」会结束进程。
+- 主窗口显示下次提醒的倒计时和进度。提醒间隔为 1–180 分钟，休息时长为 5–300 秒；改好后按回车、点击别处或关窗，设置会自动保存。
+- 「暂停提醒」保留剩余时间，「继续提醒」从剩余时间继续。托盘里的「稍后 5 分钟」将下次提醒改为 5 分钟后，之后按原间隔运行。
+- 通知不打开主窗口、不抢焦点、不排队补发。锁屏、休眠或断开的会话暂停自动提醒，恢复后从新的间隔开始；手动暂停状态会保留。全屏、演示和勿扰时遵循 Windows 的通知设置。
 
-## 提醒策略
+## 登录时启动
 
-默认策略是温和提醒：
+打开「登录时启动」开关即可。它只为当前 Windows 用户注册，登录后直接进入托盘，不弹设置窗口，也不需要管理员权限。
 
-1. Rust 调度器判断休息到点。
-2. 如果启用通知，发送系统通知。
-3. 如果启用“到点显示”，显示并聚焦主窗口。
-4. 主窗口进入内嵌休息状态，用户可选择跳过、暂停或完成。
+自启记录指向当前运行的 `EyeBreak.exe`；请先把程序放在固定位置。移动或替换安装位置后，从新路径打开并重新启用。Windows「设置 → 应用 → 启动」仍可单独禁止它运行。
 
-项目不再使用独立的 overlay 页面或第二个置顶弹窗，因此不会再生成 `overlay.html`，也不会通过 `show_break_overlay` 打开额外窗口。
+新设置保存在 `%LOCALAPPDATA%\EyeBreak\settings.json`。没有新设置时自动读取旧版 `%USERPROFILE%\.eyebreak.json` 的提醒间隔和休息时长，原文件保持不变。登录启动由新版开关控制，不从旧配置自动启用。
 
-## 配置文件
+## 构建与运行
 
-当前配置示例：
-
-```json
-{
-  "version": 1,
-  "workIntervalMinutes": 20,
-  "breakDurationSeconds": 20,
-  "enablePopup": true,
-  "enableNotification": true,
-  "enableSound": false,
-  "enableAutostart": true,
-  "theme": "system",
-  "strictMode": false
-}
-```
-
-旧字段迁移规则：
-
-- `interval` -> `workIntervalMinutes`
-- `auto_start` -> `enableAutostart`
-- `show_dialog` -> `enablePopup`，界面上显示为“到点显示”
-
-## 开发
-
-安装依赖：
+在 Windows PowerShell 中，使用 Go 1.24 或更新版本：
 
 ```powershell
-npm install
+.\scripts\build.ps1
+.\dist\EyeBreak.exe
 ```
 
-运行 Web 预览：
+默认生成 x64 的 `dist\EyeBreak.exe`；运行时不需要 Go、浏览器、本地服务或 WebView。ARM64 构建使用 `.\scripts\build.ps1 -Architecture arm64`。
+
+如果希望固定在当前用户的程序目录，先退出已运行的 EyeBreak，再执行：
 
 ```powershell
-npm run dev -- --host 127.0.0.1 --port 5173
+$exe = .\scripts\install.ps1
+& $exe
 ```
 
-运行 Tauri 开发版：
+安装脚本将可执行文件复制到 `%LOCALAPPDATA%\Programs\EyeBreak\EyeBreak.exe`，不会替你开启登录启动。
+
+## 开发与验证
 
 ```powershell
-$env:RUSTUP_HOME='D:\Apps\dev\rustup'
-$env:CARGO_HOME='D:\Apps\dev\cargo'
-$env:PATH='D:\Apps\dev\cargo\bin;' + $env:PATH
-npm run tauri dev
+go test ./...
+go vet ./...
 ```
 
-## 验证
-
-```powershell
-npm run test
-npm run build
-
-$env:RUSTUP_HOME='D:\Apps\dev\rustup'
-$env:CARGO_HOME='D:\Apps\dev\cargo'
-$env:PATH='D:\Apps\dev\cargo\bin;' + $env:PATH
-cd src-tauri
-cargo test
-cargo fmt --check
-cd ..
-npx tauri build --debug --no-bundle
-```
-
-调试构建产物位于：
-
-```text
-src-tauri\target\debug\eyebreak.exe
-```
-
-## 说明
-
-- 旧 Python/PyQt 实现已从活跃项目中移除，包括 `eyebreak.py`、`main.py`、`settings.py`、`requirements.txt` 和旧打包脚本。
-- `resources/` 保留为可复用资源目录，例如图标和提示音。
-- 当前 Windows Rust 环境使用 `stable-x86_64-pc-windows-gnu` 与 `rust-lld`，配置位于 `src-tauri/.cargo/config.toml`。
+- `cmd/eyebreak`：Win32 窗口、消息循环、系统托盘与通知。托盘常驻时只等待下次提醒的计时器；倒计时刷新只在设置窗口打开时运行。
+- `internal/reminder`：计时、暂缓、锁屏和休眠后的调度策略。
+- `internal/settings`、`internal/startup`：配置迁移、持久化与当前用户的登录注册。
+- 修改图标、DPI 清单或版本信息后，用 `go generate ./cmd/eyebreak` 从 `resources/winres.json` 重新生成 Windows 资源。普通构建直接使用已生成的资源。
